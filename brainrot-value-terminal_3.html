@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BRAINROT VALUE TERMINAL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Mono:wght@400;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#13111E;
+  --surface:#1B1830;
+  --surface2:#23203D;
+  --line:#33304E;
+  --green:#39FF8C;
+  --pink:#FF5C96;
+  --yellow:#FFD23F;
+  --blue:#5CC8FF;
+  --orange:#FF8A4C;
+  --text:#F2F1F7;
+  --muted:#8E89A8;
+}
+body.alt-theme{
+  --green:#B98CFF;
+  --pink:#FF8CD9;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+}
+.mono{font-family:'Space Mono',monospace;}
+.display{font-family:'Anton',sans-serif; letter-spacing:0.02em; text-transform:uppercase;}
+
+/* ---------- GATE ---------- */
+#gate{
+  position:fixed; inset:0;
+  display:flex; align-items:center; justify-content:center;
+  background:radial-gradient(ellipse at 50% 25%, #1c1832 0%, #0f0d18 75%);
+  z-index:50;
+  transition:opacity .5s ease;
+}
+#gate.leaving{ opacity:0; pointer-events:none; }
+
+.gate-box{
+  width:min(92vw, 400px);
+  border:1px solid var(--line);
+  background:var(--surface);
+  padding:34px 28px;
+  text-align:center;
+}
+.gate-title{
+  font-size:clamp(24px,6vw,30px);
+  margin:0 0 10px;
+  line-height:1.1;
+  color:var(--text);
+}
+.gate-title span{ color:var(--green); }
+.gate-sub{
+  font-size:13px; color:var(--muted); margin:0 0 24px; line-height:1.6;
+}
+.gate-form{display:flex; flex-direction:column; gap:12px;}
+#gate-input{
+  width:100%;
+  font-family:'Space Mono',monospace;
+  font-size:22px;
+  letter-spacing:0.35em;
+  text-align:center;
+  background:#0E0C16;
+  border:1px solid var(--line);
+  color:var(--green);
+  padding:13px 10px;
+  outline:none;
+}
+#gate-input:focus{ border-color:var(--green); }
+#gate-submit{
+  font-family:'Anton',sans-serif;
+  letter-spacing:0.06em;
+  font-size:16px;
+  background:var(--green);
+  color:#0E0C16;
+  border:none;
+  padding:12px;
+  cursor:pointer;
+}
+#gate-submit:hover{ opacity:0.9; }
+#gate-error{
+  font-family:'Space Mono',monospace;
+  font-size:12px;
+  color:var(--pink);
+  min-height:16px;
+}
+.gate-box.shake{ animation:shake .35s; }
+@keyframes shake{
+  0%,100%{transform:translateX(0);}
+  25%{transform:translateX(-6px);}
+  75%{transform:translateX(6px);}
+}
+
+.discord-link{
+  display:inline-flex; align-items:center; gap:8px;
+  margin-top:22px;
+  font-size:13px; color:var(--muted);
+  text-decoration:none;
+  border-top:1px solid var(--line);
+  padding-top:18px;
+  width:100%;
+  justify-content:center;
+  transition:color .15s ease;
+}
+.discord-link:hover{ color:var(--blue); }
+.discord-link svg{ width:16px; height:16px; fill:currentColor; }
+
+/* admin trigger — small gear icon, bottom right of first screen */
+.admin-trigger{
+  position:absolute; bottom:14px; right:14px;
+  display:flex; align-items:center; gap:6px;
+}
+#admin-gear{
+  width:30px; height:30px;
+  background:transparent;
+  border:1px solid var(--line);
+  color:var(--muted);
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  font-size:15px;
+  padding:0;
+  transition:color .15s ease, border-color .15s ease;
+}
+#admin-gear:hover{ color:var(--text); border-color:var(--muted); }
+#admin-input{
+  width:0;
+  opacity:0;
+  background:#0E0C16;
+  border:1px solid var(--line);
+  color:var(--muted);
+  font-size:11px;
+  padding:6px 8px;
+  text-align:right;
+  transition:width .2s ease, opacity .2s ease, padding .2s ease;
+  overflow:hidden;
+}
+#admin-input.open{
+  width:140px;
+  opacity:1;
+}
+
+/* admin panel modal */
+#admin-panel{
+  display:none;
+  position:fixed; inset:0;
+  background:rgba(8,7,13,0.85);
+  z-index:60;
+  align-items:center; justify-content:center;
+  padding:20px;
+}
+#admin-panel.show{ display:flex; }
+.admin-card{
+  width:min(94vw,460px);
+  background:var(--surface);
+  border:1px solid var(--green);
+  padding:24px;
+}
+.admin-card h2{
+  font-family:'Anton',sans-serif; font-size:18px; margin:0 0 4px; color:var(--green);
+}
+.admin-card .admin-sub{ font-size:12px; color:var(--muted); margin:0 0 18px; }
+.cmd-row{
+  border-top:1px solid var(--line);
+  padding:14px 0;
+  display:flex; justify-content:space-between; align-items:center; gap:14px;
+}
+.cmd-row:first-of-type{ border-top:none; }
+.cmd-info .cmd-name{ font-family:'Space Mono',monospace; font-size:13px; color:var(--text); margin:0 0 3px; }
+.cmd-info .cmd-desc{ font-size:11px; color:var(--muted); margin:0; line-height:1.5; }
+.cmd-run{
+  flex-shrink:0;
+  font-family:'Inter',sans-serif; font-weight:600; font-size:12px;
+  background:var(--surface2); color:var(--text);
+  border:1px solid var(--line); padding:7px 12px; cursor:pointer;
+}
+.cmd-run:hover{ border-color:var(--green); color:var(--green); }
+#admin-output{
+  margin-top:16px; padding:12px; background:#0E0C16; border:1px solid var(--line);
+  font-family:'Space Mono',monospace; font-size:12px; color:var(--green);
+  min-height:18px; white-space:pre-wrap;
+}
+.admin-close{
+  margin-top:16px; width:100%; background:transparent; border:1px solid var(--line);
+  color:var(--muted); padding:9px; cursor:pointer; font-size:12px;
+}
+.admin-close:hover{ color:var(--text); }
+
+/* ---------- APP ---------- */
+#app{ display:none; max-width:980px; margin:0 auto; padding:28px 18px 80px; }
+#app.show{ display:block; }
+
+header.top{
+  display:flex; align-items:flex-end; justify-content:space-between; gap:16px;
+  flex-wrap:wrap;
+  border-bottom:1px solid var(--line);
+  padding-bottom:18px; margin-bottom:24px;
+}
+.brand-title{ font-size:clamp(22px,5vw,28px); margin:0; line-height:1; }
+.brand-title span{ color:var(--green); }
+
+nav.tabs{ display:flex; gap:8px; }
+.tab-btn{
+  font-family:'Inter',sans-serif; font-weight:600; font-size:13px;
+  background:var(--surface); color:var(--muted);
+  border:1px solid var(--line); padding:9px 16px; cursor:pointer;
+}
+.tab-btn.active{ background:var(--green); color:#0E0C16; border-color:var(--green); }
+.tab-btn:not(.active):hover{ color:var(--text); }
+
+.panel{ display:none; }
+.panel.active{ display:block; }
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  padding:20px;
+  margin-bottom:18px;
+}
+.card h2{ font-size:13px; letter-spacing:0.06em; color:var(--muted); margin:0 0 16px; text-transform:uppercase; font-weight:700;}
+
+.pc-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+@media (max-width:600px){ .pc-grid{grid-template-columns:1fr;} }
+.field label{ display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+select, input[type=number]{
+  width:100%; background:var(--surface2); color:var(--text);
+  border:1px solid var(--line); padding:10px; font-family:'Inter',sans-serif; font-size:14px;
+}
+select:focus, input:focus{ outline:none; border-color:var(--green); }
+
+.result{
+  margin-top:18px; padding:18px; background:var(--surface2);
+  border-left:3px solid var(--green);
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;
+}
+.result .value-num{ font-family:'Space Mono',monospace; font-size:clamp(24px,5vw,30px); color:var(--green); }
+.tier-badge{
+  font-family:'Anton',sans-serif; font-size:11px; letter-spacing:0.06em;
+  padding:5px 10px; text-transform:uppercase;
+}
+.tier-OG{ background:#F2F1F7; color:#0E0C16; }
+.tier-Secret{ background:var(--orange); color:#1a0c00; }
+.tier-Mythic{ background:var(--green); color:#0E0C16; }
+.tier-Legendary{ background:var(--yellow); color:#241a00; }
+.tier-Epic{ background:var(--pink); color:#26000f; }
+.tier-Rare{ background:var(--blue); color:#001a26; }
+.tier-Common{ background:var(--muted); color:#1c1730; }
+
+.trade-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+@media (max-width:700px){ .trade-grid{ grid-template-columns:1fr; } }
+.offer-side h3{ font-size:14px; margin:0 0 10px; display:flex; justify-content:space-between; align-items:center; }
+.offer-side h3 .total{ font-family:'Space Mono',monospace; font-size:14px; color:var(--green); }
+.slot{ display:flex; gap:8px; margin-bottom:8px; }
+.slot select{ flex:2; }
+.slot select.mut{ flex:1; }
+.slot button.remove{
+  background:transparent; border:1px solid var(--line); color:var(--muted);
+  width:36px; cursor:pointer; font-size:14px;
+}
+.slot button.remove:hover{ color:var(--pink); border-color:var(--pink); }
+.add-slot{
+  width:100%; margin-top:4px; background:transparent; border:1px dashed var(--line);
+  color:var(--muted); padding:9px; cursor:pointer; font-size:13px;
+}
+.add-slot:hover{ color:var(--green); border-color:var(--green); }
+
+.verdict{
+  margin-top:20px; padding:22px; text-align:center; border:1px solid var(--line);
+}
+.verdict .v-label{ font-family:'Anton',sans-serif; font-size:clamp(26px,6vw,36px); margin:0 0 6px; }
+.verdict .v-sub{ font-size:12px; color:var(--muted); font-family:'Space Mono',monospace; }
+.verdict.win{ border-color:var(--green); }
+.verdict.win .v-label{ color:var(--green); }
+.verdict.fair{ border-color:var(--yellow); }
+.verdict.fair .v-label{ color:var(--yellow); }
+.verdict.lose{ border-color:var(--pink); }
+.verdict.lose .v-label{ color:var(--pink); }
+
+.list-table{ width:100%; border-collapse:collapse; font-size:13px; }
+.list-table th{ text-align:left; color:var(--muted); font-weight:600; padding:8px 10px; border-bottom:1px solid var(--line); font-size:11px; letter-spacing:0.04em; text-transform:uppercase;}
+.list-table td{ padding:9px 10px; border-bottom:1px solid var(--line); }
+.list-table tr:hover td{ background:var(--surface2); }
+.list-table .num{ font-family:'Space Mono',monospace; text-align:right; color:var(--text); }
+</style>
+</head>
+<body>
+
+<!-- ===================== GATE ===================== -->
+<div id="gate">
+  <div class="gate-box" id="gate-box">
+    <h1 class="gate-title display">BRAINROT <span>VALUE</span> TERMINAL</h1>
+    <p class="gate-sub">アクセスコードを入力してください。</p>
+    <div class="gate-form">
+      <input id="gate-input" inputmode="numeric" maxlength="6" placeholder="••••" autofocus>
+      <button id="gate-submit">ACCESS &gt;</button>
+      <div id="gate-error" class="mono"></div>
+    </div>
+    <a class="discord-link" href="https://discord.gg/GkFYagSfbv" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.249a18.27 18.27 0 0 0-5.487 0 12.6 12.6 0 0 0-.617-1.25.077.077 0 0 0-.079-.036A19.74 19.74 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.927 1.793 8.18 1.793 12.061 0a.073.073 0 0 1 .078.01c.12.099.246.197.373.291a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.892.076.076 0 0 0-.04.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.673-3.55-13.66a.061.061 0 0 0-.031-.029zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.211 0 2.176 1.096 2.157 2.42 0 1.333-.955 2.418-2.157 2.418zm7.974 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.211 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>
+      <span>お問い合わせはDiscordへ</span>
+    </a>
+    <div class="admin-trigger">
+      <input id="admin-input" autocomplete="off" spellcheck="false" maxlength="20" placeholder="code">
+      <button id="admin-gear" type="button" title="管理者メニュー">⚙</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== ADMIN PANEL ===================== -->
+<div id="admin-panel">
+  <div class="admin-card">
+    <h2 class="display">ADMIN CONSOLE</h2>
+    <p class="admin-sub">管理者用コマンド一覧。各コマンドの「実行」を押すと動作します。</p>
+
+    <div class="cmd-row">
+      <div class="cmd-info">
+        <p class="cmd-name">/override</p>
+        <p class="cmd-desc">アクセスコードの入力を省略して、ターミナルを直接起動します。</p>
+      </div>
+      <button class="cmd-run" data-cmd="override">実行</button>
+    </div>
+
+    <div class="cmd-row">
+      <div class="cmd-info">
+        <p class="cmd-name">/stats</p>
+        <p class="cmd-desc">登録されている全Brainrotの数・最高価値・最低価値・平均価値を表示します。</p>
+      </div>
+      <button class="cmd-run" data-cmd="stats">実行</button>
+    </div>
+
+    <div class="cmd-row">
+      <div class="cmd-info">
+        <p class="cmd-name">/theme</p>
+        <p class="cmd-desc">ターミナルの配色（グリーン系／パープル系）を切り替えます。</p>
+      </div>
+      <button class="cmd-run" data-cmd="theme">実行</button>
+    </div>
+
+    <div class="cmd-row">
+      <div class="cmd-info">
+        <p class="cmd-name">/random</p>
+        <p class="cmd-desc">全Brainrotの中からランダムに1体を抽出し、レア度と価値を表示します。</p>
+      </div>
+      <button class="cmd-run" data-cmd="random">実行</button>
+    </div>
+
+    <div id="admin-output">コマンドを実行すると、ここに結果が表示されます。</div>
+    <button class="admin-close" id="admin-close">閉じる</button>
+  </div>
+</div>
+
+<!-- ===================== APP ===================== -->
+<div id="app">
+  <header class="top">
+    <h1 class="brand-title display">BRAINROT <span>VALUE</span> TERMINAL</h1>
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="price">価格チェック</button>
+      <button class="tab-btn" data-tab="trade">トレード判定</button>
+      <button class="tab-btn" data-tab="list">一覧</button>
+    </nav>
+  </header>
+
+  <!-- PRICE CHECK -->
+  <section class="panel active" id="panel-price">
+    <div class="card">
+      <h2>単体アイテムの価値を見る</h2>
+      <div class="pc-grid">
+        <div class="field">
+          <label>Brainrot</label>
+          <select id="pc-item"></select>
+        </div>
+        <div class="field">
+          <label>突然変異（Mutation）</label>
+          <select id="pc-mut"></select>
+        </div>
+      </div>
+      <div class="result">
+        <div><span class="tier-badge" id="pc-tier">—</span></div>
+        <div class="value-num mono" id="pc-value">0</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRADE CHECKER -->
+  <section class="panel" id="panel-trade">
+    <div class="card">
+      <h2>オファーを比較してWFLを判定</h2>
+      <div class="trade-grid">
+        <div class="offer-side">
+          <h3>YOUR OFFER <span class="total mono" id="your-total">0</span></h3>
+          <div id="your-slots"></div>
+          <button class="add-slot" data-side="your">+ 追加（最大4）</button>
+        </div>
+        <div class="offer-side">
+          <h3>THEIR OFFER <span class="total mono" id="their-total">0</span></h3>
+          <div id="their-slots"></div>
+          <button class="add-slot" data-side="their">+ 追加（最大4）</button>
+        </div>
+      </div>
+      <div class="verdict" id="verdict-box">
+        <p class="v-label" id="verdict-label">— ADD ITEMS —</p>
+        <p class="v-sub" id="verdict-sub">両側に1つ以上アイテムを追加すると判定が表示されます。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIST -->
+  <section class="panel" id="panel-list">
+    <div class="card">
+      <h2>Brainrot 基本価値一覧（突然変異なし）</h2>
+      <table class="list-table">
+        <thead><tr><th>Brainrot</th><th>レア度</th><th class="num">基本価値</th></tr></thead>
+        <tbody id="list-body"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const ITEMS = [
+  // Common
+  {name:"Spaghettino Topolino", tier:"Common", base:95},
+  {name:"Pizzaroni Bicycletto", tier:"Common", base:120},
+  {name:"Tomatino Scooterini", tier:"Common", base:140},
+  {name:"Panino Trottolino", tier:"Common", base:110},
+  {name:"Limonata Ciclista", tier:"Common", base:130},
+  {name:"Biscottino Vagabondo", tier:"Common", base:150},
+  {name:"Salamino Pedalino", tier:"Common", base:100},
+  {name:"Formaggino Rotolino", tier:"Common", base:160},
+
+  // Rare
+  {name:"Tungtung Tubarino", tier:"Rare", base:480},
+  {name:"Bananito Sirenello", tier:"Rare", base:560},
+  {name:"Trippa Locomotiva", tier:"Rare", base:650},
+  {name:"Polpetta Volante", tier:"Rare", base:500},
+  {name:"Risotto Marinaro", tier:"Rare", base:590},
+  {name:"Gondolino Spettrale", tier:"Rare", base:620},
+  {name:"Carciofo Sommergibile", tier:"Rare", base:540},
+  {name:"Mandolino Saltimbanco", tier:"Rare", base:610},
+
+  // Epic
+  {name:"Cappuccino Assassino", tier:"Epic", base:1900},
+  {name:"Lupo Lasagnaro", tier:"Epic", base:2400},
+  {name:"Ravioli Velocissimo", tier:"Epic", base:2950},
+  {name:"Tarantola Pomodorina", tier:"Epic", base:2100},
+  {name:"Vespa Infernale", tier:"Epic", base:2700},
+  {name:"Scorpione Mozzarella", tier:"Epic", base:2550},
+
+  // Legendary
+  {name:"Calamaro Imperatore", tier:"Legendary", base:7500},
+  {name:"Sinfonia Pomodoro", tier:"Legendary", base:9200},
+  {name:"Generale Mozzarella", tier:"Legendary", base:11800},
+  {name:"Ammiraglio Burrata", tier:"Legendary", base:8400},
+  {name:"Vulcano Parmigiano", tier:"Legendary", base:10500},
+  {name:"Sovrano Cannolo", tier:"Legendary", base:9900},
+
+  // Mythic
+  {name:"Drago Parmigiano", tier:"Mythic", base:27000},
+  {name:"Re Tarantella", tier:"Mythic", base:33500},
+  {name:"Imperatrice Burrata", tier:"Mythic", base:42000},
+  {name:"Titano Spaghettoni", tier:"Mythic", base:30000},
+  {name:"Fenice Mozzarella", tier:"Mythic", base:38000},
+
+  // Secret
+  {name:"Cosmico Spaghettoni", tier:"Secret", base:95000},
+  {name:"Eternal Cannolo", tier:"Secret", base:150000},
+  {name:"Oracolo Tarallo", tier:"Secret", base:120000},
+  {name:"Signore del Ragù", tier:"Secret", base:135000},
+
+  // OG
+  {name:"Originale Brainrotto", tier:"OG", base:420000},
+  {name:"Supremo Maccheroni", tier:"OG", base:610000},
+  {name:"Genesi Pomodoro", tier:"OG", base:750000},
+];
+
+const MUTATIONS = [
+  {name:"なし", mult:1},
+  {name:"ドラート（Gold）", mult:1.5},
+  {name:"ディアマンテ（Diamond）", mult:2.5},
+  {name:"アルコバレーノ（Rainbow）", mult:4},
+  {name:"ガラッティコ（Galactic）", mult:7},
+];
+
+function fmt(n){ return Math.round(n).toLocaleString('en-US'); }
+
+/* ---------------- GATE ---------------- */
+const CODE = "5433";
+const gate = document.getElementById('gate');
+const gateBox = document.getElementById('gate-box');
+const gateInput = document.getElementById('gate-input');
+const gateError = document.getElementById('gate-error');
+const app = document.getElementById('app');
+
+function unlockApp(){
+  gate.classList.add('leaving');
+  app.classList.add('show');
+  setTimeout(()=>{ gate.style.display='none'; }, 550);
+}
+
+function tryUnlock(){
+  if(gateInput.value.trim() === CODE){
+    unlockApp();
+  } else {
+    gateError.textContent = "コードが違います";
+    gateBox.classList.remove('shake');
+    requestAnimationFrame(()=> gateBox.classList.add('shake'));
+    gateInput.value = "";
+  }
+}
+document.getElementById('gate-submit').addEventListener('click', tryUnlock);
+gateInput.addEventListener('keydown', e=>{ if(e.key === 'Enter') tryUnlock(); });
+
+/* ---------------- ADMIN PANEL ---------------- */
+const ADMIN_CODE = "1i2heuy18ngh1y";
+const adminInput = document.getElementById('admin-input');
+const adminPanel = document.getElementById('admin-panel');
+const adminOutput = document.getElementById('admin-output');
+
+const adminGear = document.getElementById('admin-gear');
+adminGear.addEventListener('click', ()=>{
+  adminInput.classList.toggle('open');
+  if(adminInput.classList.contains('open')){
+    adminInput.focus();
+  } else {
+    adminInput.value = '';
+  }
+});
+
+adminInput.addEventListener('input', ()=>{
+  if(adminInput.value === ADMIN_CODE){
+    adminPanel.classList.add('show');
+    adminInput.value = '';
+    adminInput.classList.remove('open');
+    adminInput.blur();
+  }
+});
+document.getElementById('admin-close').addEventListener('click', ()=>{
+  adminPanel.classList.remove('show');
+});
+
+document.querySelectorAll('.cmd-run').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const cmd = btn.dataset.cmd;
+    if(cmd === 'override'){
+      adminOutput.textContent = "ターミナルを起動しました。";
+      adminPanel.classList.remove('show');
+      unlockApp();
+    } else if(cmd === 'stats'){
+      const values = ITEMS.map(i=>i.base);
+      const max = Math.max(...values);
+      const min = Math.min(...values);
+      const avg = values.reduce((a,b)=>a+b,0) / values.length;
+      adminOutput.textContent =
+        `登録Brainrot数: ${ITEMS.length}\n最高価値: ${fmt(max)}\n最低価値: ${fmt(min)}\n平均価値: ${fmt(avg)}`;
+    } else if(cmd === 'theme'){
+      document.body.classList.toggle('alt-theme');
+      const isAlt = document.body.classList.contains('alt-theme');
+      adminOutput.textContent = `配色を${isAlt ? 'パープル系' : 'グリーン系'}に切り替えました。`;
+    } else if(cmd === 'random'){
+      const pick = ITEMS[Math.floor(Math.random()*ITEMS.length)];
+      adminOutput.textContent = `抽選結果: ${pick.name}（${pick.tier}） — 基本価値 ${fmt(pick.base)}`;
+    }
+  });
+});
+
+/* ---------------- TABS ---------------- */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ---------------- PRICE CHECK ---------------- */
+const pcItemSel = document.getElementById('pc-item');
+const pcMutSel = document.getElementById('pc-mut');
+ITEMS.forEach((it,i)=>{
+  const o = document.createElement('option');
+  o.value = i; o.textContent = `${it.name} (${it.tier})`;
+  pcItemSel.appendChild(o);
+});
+MUTATIONS.forEach((m,i)=>{
+  const o = document.createElement('option');
+  o.value = i; o.textContent = m.name;
+  pcMutSel.appendChild(o);
+});
+
+function updatePriceCheck(){
+  const it = ITEMS[pcItemSel.value];
+  const mut = MUTATIONS[pcMutSel.value];
+  const val = it.base * mut.mult;
+  document.getElementById('pc-value').textContent = fmt(val);
+  const tierBadge = document.getElementById('pc-tier');
+  tierBadge.textContent = it.tier;
+  tierBadge.className = 'tier-badge tier-' + it.tier;
+}
+pcItemSel.addEventListener('change', updatePriceCheck);
+pcMutSel.addEventListener('change', updatePriceCheck);
+updatePriceCheck();
+
+/* ---------------- TRADE CHECKER ---------------- */
+const offers = { your: [], their: [] };
+
+function makeSlot(side, idx){
+  const wrap = document.createElement('div');
+  wrap.className = 'slot';
+
+  const itemSel = document.createElement('select');
+  ITEMS.forEach((it,i)=>{
+    const o = document.createElement('option');
+    o.value = i; o.textContent = `${it.name} (${it.tier})`;
+    itemSel.appendChild(o);
+  });
+
+  const mutSel = document.createElement('select');
+  mutSel.className = 'mut';
+  MUTATIONS.forEach((m,i)=>{
+    const o = document.createElement('option');
+    o.value = i; o.textContent = m.name;
+    mutSel.appendChild(o);
+  });
+
+  const removeBtn = document.createElement('button');
+  removeBtn.className = 'remove';
+  removeBtn.textContent = '×';
+  removeBtn.addEventListener('click', ()=>{
+    offers[side].splice(idx,1);
+    renderSlots(side);
+    calcTotals();
+  });
+
+  wrap.appendChild(itemSel);
+  wrap.appendChild(mutSel);
+  wrap.appendChild(removeBtn);
+  return { wrap, itemSel, mutSel };
+}
+
+function renderSlots(side){
+  const container = document.getElementById(side + '-slots');
+  container.innerHTML = '';
+  offers[side].forEach((slotData, idx)=>{
+    const { wrap, itemSel, mutSel } = makeSlot(side, idx);
+    itemSel.value = slotData.itemIdx;
+    mutSel.value = slotData.mutIdx;
+    itemSel.addEventListener('change', ()=>{ slotData.itemIdx = +itemSel.value; calcTotals(); });
+    mutSel.addEventListener('change', ()=>{ slotData.mutIdx = +mutSel.value; calcTotals(); });
+    container.appendChild(wrap);
+  });
+}
+
+document.querySelectorAll('.add-slot').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    const side = btn.dataset.side;
+    if(offers[side].length >= 4) return;
+    offers[side].push({ itemIdx:0, mutIdx:0 });
+    renderSlots(side);
+    calcTotals();
+  });
+});
+
+function sideTotal(side){
+  return offers[side].reduce((sum, s)=>{
+    const it = ITEMS[s.itemIdx];
+    const mut = MUTATIONS[s.mutIdx];
+    return sum + it.base * mut.mult;
+  }, 0);
+}
+
+function calcTotals(){
+  const yourTotal = sideTotal('your');
+  const theirTotal = sideTotal('their');
+  document.getElementById('your-total').textContent = fmt(yourTotal);
+  document.getElementById('their-total').textContent = fmt(theirTotal);
+
+  const box = document.getElementById('verdict-box');
+  const label = document.getElementById('verdict-label');
+  const sub = document.getElementById('verdict-sub');
+
+  if(offers.your.length === 0 || offers.their.length === 0){
+    box.className = 'verdict';
+    label.textContent = '— ADD ITEMS —';
+    sub.textContent = '両側に1つ以上アイテムを追加すると判定が表示されます。';
+    return;
+  }
+
+  const diffPct = theirTotal === 0 ? 100 : ((yourTotal - theirTotal) / theirTotal) * 100;
+
+  let cls, text, detail;
+  if(diffPct > 10){
+    cls = 'win'; text = 'WIN';
+    detail = `あなたの方が約 ${fmt(Math.abs(yourTotal-theirTotal))} 多く得しています（+${diffPct.toFixed(1)}%）`;
+  } else if(diffPct < -10){
+    cls = 'lose'; text = 'LOSE';
+    detail = `相手の方が約 ${fmt(Math.abs(yourTotal-theirTotal))} 多く得しています（${diffPct.toFixed(1)}%）`;
+  } else {
+    cls = 'fair'; text = 'FAIR';
+    detail = `差はわずか ${diffPct.toFixed(1)}% — 公平なトレードです`;
+  }
+  box.className = 'verdict ' + cls;
+  label.textContent = text;
+  sub.textContent = detail;
+}
+
+['your','their'].forEach(side=>{
+  offers[side].push({itemIdx:0, mutIdx:0});
+  renderSlots(side);
+});
+calcTotals();
+
+/* ---------------- LIST ---------------- */
+const listBody = document.getElementById('list-body');
+ITEMS.slice().sort((a,b)=> a.base - b.base).forEach(it=>{
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td>${it.name}</td><td><span class="tier-badge tier-${it.tier}">${it.tier}</span></td><td class="num">${fmt(it.base)}</td>`;
+  listBody.appendChild(tr);
+});
+</script>
+</body>
+</html>
